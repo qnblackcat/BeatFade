@@ -26,8 +26,6 @@ Nothing is decoded: the audio stays protected and Music plays both songs itself.
    - `.movpkg` downloads (offline HLS) ignore audio mixes, so their curve is followed through the item's own gain every 100 ms. The bass filter is not available on them.
 4. **Cancel.** A seek, a skip or a queue change drops the pair and gives Music's 4 s crossfade back; the pair is planned again when Music asks again.
 
-</details>
-
 ### Local files: `Engine/`
 
 Local files can be decoded, so the transition is rendered:
@@ -35,6 +33,8 @@ Local files can be decoded, so the transition is rendered:
 1. `Engine/BFAnalyzer` decodes the song (22050 Hz mono), computes a log-mel spectrogram and runs Beat This! through Core ML for beats and downbeats.
 2. `Engine/BFEngine` plans the pair (beat-match with a tempo stretch when the tempos are within +10 % / −7 %, otherwise ring-out) and `Engine/BFSeam` renders the seam to a WAV file.
 3. `Engine/BFTransition` plays the seam in place of Music, in sync with Music's clock, and hands back to Music after it.
+
+</details>
 
 ## Layout
 
