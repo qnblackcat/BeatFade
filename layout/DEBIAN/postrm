@@ -1,0 +1,35 @@
+#!/bin/sh
+# BeatFade: on remove/purge, delete what the tweak wrote: its log folder (log, library status, config) and the
+# analyses it kept in Music's container (Apple's catalog records, local Beat This! analyses, rendered seams).
+# The names of the build before BeatFade (AutoMixBackport, AutoMix) go too. Purge also deletes the settings.
+# The paths the tweak writes are jbroot paths: on roothide this script already runs inside jbroot (the real system is
+# under /rootfs), on rootless the jbroot is /var/jb.
+case "$1" in
+	remove|purge) ;;
+	*) exit 0 ;;
+esac
+
+killall -9 Music Preferences >/dev/null 2>&1
+
+if [ -d /rootfs/private/var ]; then
+	JB=""; SYS="/rootfs"
+else
+	JB="/var/jb"; SYS=""
+fi
+
+rm -rf "$JB/var/mobile/Library/Caches/BeatFade" "$JB/var/mobile/Library/Caches/AutoMixBackport"
+if [ "$1" = "purge" ]; then
+	rm -f "$JB/var/mobile/Library/Preferences/com.qn.beatfade.plist" \
+		"$JB/var/mobile/Library/Preferences/com.qn.automixbackport.plist"
+fi
+
+# Music's data container: the one whose metadata names com.apple.Music
+for meta in "$SYS"/private/var/mobile/Containers/Data/Application/*/.com.apple.mobile_container_manager.metadata.plist; do
+	[ -f "$meta" ] || continue
+	grep -q "com.apple.Music" "$meta" 2>/dev/null || continue
+	dir="${meta%/.com.apple.mobile_container_manager.metadata.plist}"
+	rm -rf "$dir/Library/Application Support/BeatFade" "$dir/Library/Application Support/AutoMix" \
+		"$dir/tmp/BeatFade" "$dir/tmp/AutoMix" "$dir/tmp/BeatFade.log" "$dir/tmp/BeatFade-debug.log"
+done
+
+exit 0

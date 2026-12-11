@@ -1,0 +1,27 @@
+# Apple binaries' dumps, class-dumps and resources stay local only
+notes/headers/
+notes/dumps/
+
+# Theos build output and packages
+.theos/
+packages/
+*.deb
+*.dSYM/
+
+# test CLIs built by tests/build_cli.sh
+build/
+
+# device dumps: experiment results, the library list, recorded audio of songs
+debug/
+*.wav
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# editors and macOS
+.DS_Store
+.vscode/
+.idea/
+*.swp

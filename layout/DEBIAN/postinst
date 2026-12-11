@@ -1,0 +1,4 @@
+#!/bin/sh
+# BeatFade: restart Music and Settings so they load the new build (Sileo restarts neither).
+killall -9 Music Preferences >/dev/null 2>&1
+exit 0

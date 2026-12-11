@@ -1,0 +1,9 @@
+{
+    entry = {
+        bundle = BeatFadePrefs;
+        cell = PSLinkCell;
+        detail = BFRootListController;
+        isController = 1;
+        label = BeatFade;
+    };
+}

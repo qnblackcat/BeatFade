@@ -1,0 +1,9 @@
+Package: com.qn.beatfade
+Name: BeatFade
+Depends: mobilesubstrate, preferenceloader, firmware (>= 16.0), firmware (<< 26.0), com.qn.beatfade.model (>= 0.0.1)
+Version: 0.0.1~b1
+Architecture: iphoneos-arm
+Description: Beat-aligned crossfades for Music on iOS 16 and 17 (WIP!)
+Maintainer: Qn <qnblackcat@gmail.com>
+Author: Qn <qnblackcat@gmail.com>
+Section: Tweaks

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Beat-aligned crossfades in Music: the next song comes in on the beat of the one playing. Apple Music songs use Apple's own beat analysis; turned off, Music plays its usual crossfade (if Crossfade is on in Settings → Music)</string>
+			<key>label</key>
+			<string>General</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>enabled</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Enable</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>id</key>
+			<string>tempoGroup</string>
+			<key>label</key>
+			<string>Tempo</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>skipTempo</string>
+			<key>key</key>
+			<string>skipTempo</string>
+			<key>label</key>
+			<string>Skip Big Tempo Gaps</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSegmentCell</string>
+			<key>default</key>
+			<string>20</string>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>tempoGap</string>
+			<key>key</key>
+			<string>tempoGap</string>
+			<key>validTitles</key>
+			<array>
+				<string>10 %</string>
+				<string>15 %</string>
+				<string>20 %</string>
+				<string>25 %</string>
+			</array>
+			<key>validValues</key>
+			<array>
+				<string>10</string>
+				<string>15</string>
+				<string>20</string>
+				<string>25</string>
+			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>shortUnmatched</string>
+			<key>key</key>
+			<string>shortUnmatched</string>
+			<key>label</key>
+			<string>Short Mix for Tempo Gaps</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>When both songs would sing over each other during the mix, it moves up to 8 bars earlier in the playing song, to where it is not singing. Apple Music songs only; songs fetched before this option need Update below</string>
+			<key>id</key>
+			<string>vocalsGroup</string>
+			<key>label</key>
+			<string>Vocals</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>avoidVocals</string>
+			<key>key</key>
+			<string>avoidVocals</string>
+			<key>label</key>
+			<string>Avoid Vocal Clashes</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>id</key>
+			<string>statusGroup</string>
+			<key>label</key>
+			<string>Library</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>libraryStatus:</string>
+			<key>id</key>
+			<string>status</string>
+			<key>label</key>
+			<string>Status</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>libraryLastScan:</string>
+			<key>id</key>
+			<string>lastScan</string>
+			<key>label</key>
+			<string>Last Scan</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>libraryCount:</string>
+			<key>id</key>
+			<string>count.library</string>
+			<key>label</key>
+			<string>Apple Music Songs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>libraryCount:</string>
+			<key>id</key>
+			<string>count.withBeats</string>
+			<key>label</key>
+			<string>Ready for BeatFade</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>libraryCount:</string>
+			<key>id</key>
+			<string>count.noBeats</string>
+			<key>label</key>
+			<string>No Beats from Apple</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>libraryCount:</string>
+			<key>id</key>
+			<string>count.notFetched</string>
+			<key>label</key>
+			<string>Not Fetched Yet</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>localCount:</string>
+			<key>id</key>
+			<string>count.local</string>
+			<key>label</key>
+			<string>Local Files Analysed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Update: fetches Apple's beat analysis for songs added since the last scan, and analyses new local files.
+
+Rescan: deletes all saved analysis and does it again for every song.
+
+Apple Music songs are fetched at once if Music is open, otherwise the next time it opens. Local files are analysed on the iPhone while Music is on screen</string>
+			<key>label</key>
+			<string></string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>updateLibrary</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>id</key>
+			<string>update</string>
+			<key>label</key>
+			<string>Update New Songs</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>rescanLibrary</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>id</key>
+			<string>rescan</string>
+			<key>label</key>
+			<string>Rescan Entire Library</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>id</key>
+			<string>troubleshootingGroup</string>
+			<key>label</key>
+			<string>Troubleshooting</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>toast</string>
+			<key>key</key>
+			<string>toast</string>
+			<key>label</key>
+			<string>Toast Notifications</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.qn.beatfade</string>
+			<key>id</key>
+			<string>debug</string>
+			<key>key</key>
+			<string>debug</string>
+			<key>label</key>
+			<string>Debug</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>shareDebugLog</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>id</key>
+			<string>shareLog</string>
+			<key>label</key>
+			<string>Share Log</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>copyDebugLog</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>id</key>
+			<string>copyLog</string>
+			<key>label</key>
+			<string>Copy Debug Log</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>clearDebugLog</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>id</key>
+			<string>clearLog</string>
+			<key>label</key>
+			<string>Clear Debug Log</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>© 2026 Qn (Đạt Nguyễn)
+Licensed under MIT license</string>
+			<key>label</key>
+			<string>About</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSTitleValueCell</string>
+			<key>get</key>
+			<string>tweakVersion:</string>
+			<key>label</key>
+			<string>Version</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>openSourceCode:</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Source Code (GitHub)</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>openTwitter:</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Twitter (Đạt)</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>BeatFade</string>
+</dict>
+</plist>
