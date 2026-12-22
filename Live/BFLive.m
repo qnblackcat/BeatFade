@@ -274,6 +274,15 @@ static void SetGain(AVPlayerItem *item, float curve, NSString *why) {
 	}
 }
 
+// Config liveHLSGain (default YES). NO leaves HLS items to the audio mix alone, to hear whether AVQueuePlayer applies it.
+static BOOL HLSGainOn(void) {
+	static int last = -1;
+	NSNumber *value = Config()[@"liveHLSGain"];
+	BOOL on = value ? value.boolValue : YES;
+	if (last != on) { last = on; BFLog(@"live: HLS gain %@ (config liveHLSGain)", on ? @"on" : @"OFF: HLS items get the audio mix only"); }
+	return on;
+}
+
 // Every tick: HLS items of armed pairs follow the curve; the others we drove get Music's gain back
 static void DriveGains(void) {
 	NSMutableSet<AVPlayerItem *> *live = [NSMutableSet set];
@@ -284,6 +293,7 @@ static void DriveGains(void) {
 			if (p.b && IsHLS(p.b)) [live addObject:p.b];
 		}
 	}
+	if (live.count && !HLSGainOn()) [live removeAllObjects];
 	for (AVPlayerItem *item in live) {
 		Ramp ramps[MAX_RAMPS];
 		float start;
@@ -356,7 +366,7 @@ static BOOL Queued(AVPlayerItem *item) {
 	if (!BFEnabled() || (on && !on.boolValue)) return;
 	NSString *idA = SongID(outgoing), *idB = SongID(incoming);
 	NSString *pathA = [[BFEngine shared] localPathOf:a], *pathB = [[BFEngine shared] localPathOf:b];
-	BOOL bothLocal = pathA && pathB;   // the engine renders its own seam for those
+	BOOL bothLocal = pathA && pathB;   // not supported: Music's own crossfade
 	BFLivePair *pair = [BFLivePair new];
 	pair.replan = again != nil;
 	pair.a = a; pair.b = b; pair.mpavA = outgoing; pair.idA = idA; pair.idB = idB; pair.pathA = pathA; pair.pathB = pathB;
@@ -369,7 +379,7 @@ static BOOL Queued(AVPlayerItem *item) {
 	}
 	NSString *sides = [NSString stringWithFormat:@"%@ -> %@", idA ?: pathA.lastPathComponent ?: @"none", idB ?: pathB.lastPathComponent ?: @"none"];
 	if (pair.state == LiveDone) {
-		if (bothLocal) BFLog(@"live: %@: two local files, left to the engine", sides);
+		if (bothLocal) { BFLog(@"live: %@: two local files, not supported: Music's own crossfade", sides); BFToastFallback(sides, YES, YES, @"Not supported"); }
 		else { BFLog(@"live: %@: neither a catalog song nor a local file: Music's own crossfade", sides); BFToastShow(sides, @"Crossfade", @"Not supported"); }
 		return;
 	}

@@ -47,7 +47,8 @@
 //   live (bool, default YES)   live transitions of Apple Music songs on Apple's beats (Live/BFLive.h)
 //   liveSweepCut / liveSweepOpen (numbers 0...1)  sweep filter values that cut the incoming bass / leave it alone;
 //                              the bass-cut on the incoming song is off unless both are set
-//   localMix (bool, default YES) local-file transitions (Engine/)
+//   liveHLSGain (bool, default YES)  volume curve of HLS items (.movpkg) through the item's gain; NO: audio mix only (test)
+//   localMix                   no effect: Local -> Local transitions are commented out (Engine/BFEngine.m, Hooks/Tweak.x)
 //   e1, e1Search, e1Songs, tapTest, x2*, x3*  experiments (Experiments/)
 // An absent key or file means "do nothing". Path: jbroot /var/mobile/Library/Caches/BeatFade/config.plist
 NSDictionary *BFConfig(void);

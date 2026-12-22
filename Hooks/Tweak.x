@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // BeatFade: Beat-aligned crossfades in Music on iOS 16 and 17. Layout:
 //   Hooks/        Logos hooks, one %group per file, all started from the %ctor below (BFHooks.h is what they share)
-//   Engine/       local files: BFEngine analyses the songs and renders each seam, BFTransition plays it in place of Music
+//   Engine/       local files: BFEngine analyses their beats (the Local -> Local seams, BFSeam and BFTransition, are switched off)
 //   Live/         Apple Music (FairPlay) songs: Apple's analysis (BFCatalog) and transitions through Music's own crossfade (BFLive)
 //   core/         the C analysis and planning code, shared with the Mac tests
 //   Experiments/  research switches (E1, X1-X3, taps), off unless set in the config
@@ -62,10 +62,11 @@ static void BFRescanIfAsked(void) {
 		BFLog(@"class %@: %@", name, NSClassFromString(name) ? @"present" : @"missing");
 	}
 
-	[BFEngine shared].onSeamReady = ^(AVPlayerItem *outgoing, AVPlayerItem *incoming, BFSeamFile *seam) {
-		if (BFEnabled() && BFFlag(@"localMix", YES)) [BFTransition armWithSeam:seam outgoing:outgoing incoming:incoming];
-		else [[BFEngine shared] finishedWithSeam:seam];
-	};
+	// Local -> Local is not supported (see considerCurrent in Engine/BFEngine.m)
+//	[BFEngine shared].onSeamReady = ^(AVPlayerItem *outgoing, AVPlayerItem *incoming, BFSeamFile *seam) {
+//		if (BFEnabled() && BFFlag(@"localMix", YES)) [BFTransition armWithSeam:seam outgoing:outgoing incoming:incoming];
+//		else [[BFEngine shared] finishedWithSeam:seam];
+//	};
 
 	// Settings: a rescan now, or one asked for while Music was closed; prefs again whenever Music comes back (in case a
 	// notification was missed)

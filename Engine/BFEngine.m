@@ -445,27 +445,28 @@ static void Bench(NSURL *modelURL) {
 
 // Main thread: renders the seam current -> next once both analyses are there.
 - (void)considerCurrent {
-	AVPlayerItem *a = _current, *b = a ? [self successorOf:a] : nil;
-	NSURL *ua = a ? LocalURL(a) : nil, *ub = b ? LocalURL(b) : nil;
-	BFSongBox *sa = [self songFor:ua], *sb = [self songFor:ub];
-	if (!sa || !sb || [ua isEqual:ub]) return;
-	if ([self holdBack:@"render"]) return;
-	NSString *pair = [NSString stringWithFormat:@"%p|%p", a, b];
-	@synchronized (self) {
-		if ([_pairsDone containsObject:pair]) return;
-		[_pairsDone addObject:pair];
-	}
-	int n = ++_seamCounter;
-	__weak AVPlayerItem *wa = a, *wb = b;
-	dispatch_async(_work, ^{
-		BFSeamFile *file = [self renderFrom:ua songA:sa to:ub songB:sb number:n];
-		if (!file) return;
-		dispatch_async(dispatch_get_main_queue(), ^{
-			AVPlayerItem *oa = wa, *ob = wb;
-			if (oa && ob && self.onSeamReady) self.onSeamReady(oa, ob, file);
-			else [self finishedWithSeam:file];
-		});
-	});
+	// Local -> Local is not supported: no seam is rendered, Music plays its own crossfade (Live/BFLive.m says so in a toast)
+//	AVPlayerItem *a = _current, *b = a ? [self successorOf:a] : nil;
+//	NSURL *ua = a ? LocalURL(a) : nil, *ub = b ? LocalURL(b) : nil;
+//	BFSongBox *sa = [self songFor:ua], *sb = [self songFor:ub];
+//	if (!sa || !sb || [ua isEqual:ub]) return;
+//	if ([self holdBack:@"render"]) return;
+//	NSString *pair = [NSString stringWithFormat:@"%p|%p", a, b];
+//	@synchronized (self) {
+//		if ([_pairsDone containsObject:pair]) return;
+//		[_pairsDone addObject:pair];
+//	}
+//	int n = ++_seamCounter;
+//	__weak AVPlayerItem *wa = a, *wb = b;
+//	dispatch_async(_work, ^{
+//		BFSeamFile *file = [self renderFrom:ua songA:sa to:ub songB:sb number:n];
+//		if (!file) return;
+//		dispatch_async(dispatch_get_main_queue(), ^{
+//			AVPlayerItem *oa = wa, *ob = wb;
+//			if (oa && ob && self.onSeamReady) self.onSeamReady(oa, ob, file);
+//			else [self finishedWithSeam:file];
+//		});
+//	});
 }
 
 // On _work.

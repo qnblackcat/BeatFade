@@ -11,7 +11,7 @@ Not supported: mixing two local files into each other (Local → Local). Music's
 <details>
 <summary>Expland</summary>
 
-Two paths, one per kind of song.
+Songs are mixed by `Live/`; `Engine/` finds the beats of local files.
 
 ### Apple Music songs (FairPlay): `Live/`
 
@@ -28,11 +28,9 @@ Nothing is decoded: the audio stays protected and Music plays both songs itself.
 
 ### Local files: `Engine/`
 
-Local files can be decoded, so the transition is rendered:
+A local file is mixed only when the other song is an Apple Music song. `Engine/BFAnalyzer` decodes the file (22050 Hz mono), computes a log-mel spectrogram and runs Beat This! through Core ML for beats and downbeats, used when Apple has no analysis for it. The pair is then planned and played by `Live/` as above.
 
-1. `Engine/BFAnalyzer` decodes the song (22050 Hz mono), computes a log-mel spectrogram and runs Beat This! through Core ML for beats and downbeats.
-2. `Engine/BFEngine` plans the pair (beat-match with a tempo stretch when the tempos are within +10 % / −7 %, otherwise ring-out) and `Engine/BFSeam` renders the seam to a WAV file.
-3. `Engine/BFTransition` plays the seam in place of Music, in sync with Music's clock, and hands back to Music after it.
+Local → Local is not supported: Music's own crossfade plays. The code that rendered and played those transitions (`Engine/BFSeam`, `Engine/BFTransition`) is still in the tree but switched off.
 
 </details>
 
@@ -45,7 +43,7 @@ Local files can be decoded, so the transition is rendered:
 |---|---|
 | `Hooks/` | Logos hooks, one `%group` per file, all started from `Tweak.x`: player and queue, Music's crossfade decision, catalog requests, research probes. |
 | `Live/` | Apple Music songs: `BFCatalog` (Apple's analysis), `BFLive` (planning, volume curves, gain on HLS items, cancel handling). |
-| `Engine/` | Local files: decoding, Beat This! analysis, seam rendering and playback. |
+| `Engine/` | Local files: decoding and Beat This! analysis. Also the Local → Local seam rendering and playback, switched off. |
 | `core/` | Portable C: beat tracking helpers, the planner (`bf_plan.c`), seam rendering (`bf_seam.c`), song records (`bf_song.c`). Shared with the Mac tests. |
 | `Common/` | Settings (`BFPrefs`, shared with the Settings bundle), the debug log (`BFLog`) and the toast (`BFToast`). |
 | `BeatFadePrefs/` | The Settings → BeatFade page. |
