@@ -43,7 +43,7 @@ static NSString *TempoFooter(NSDictionary *prefs) {
 }
 
 static NSString *TroubleshootingFooter(BOOL debug) {
-	NSString *footer = @"Toast Notifications: a note at the top of Music for each pair of songs (Apple Music \"DRM\" or \"Local\" files): when BeatFade mixes them, or why Music's own crossfade plays instead.\n\nDebug: reproduce the problem, then share or copy the log to help find the cause";
+	NSString *footer = @"Toast Notifications: a note at the top of Music for each pair of songs (Apple Music \"DRM\" or \"Local\" files): when BeatFade mixes them, or why Music's own crossfade plays instead.\n\nDebug: reproduce the problem, then share or copy the log to help find the cause. Turning it off deletes the log";
 	if (debug) footer = [footer stringByAppendingFormat:@"\n\nLog saved at: %@ (at most %d KB)", BFLogPath(), BFLogFileMaxBytes / 1024];
 	return footer;
 }
@@ -101,6 +101,13 @@ static NSString *TroubleshootingFooter(BOOL debug) {
 	BFPrefsSet(key, value);
 	if ([key isEqualToString:BF_KEY_DEBUG]) {
 		[self setLogRowsShown:[value boolValue]];
+		if (![value boolValue]) {
+			BFLogFileClear();
+			// Music may still write a line or two before it hears of the change
+			dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+				if (!BFPrefBool(BFPrefsLoad(), BF_KEY_DEBUG, BF_DEFAULT_DEBUG)) BFLogFileClear();
+			});
+		}
 	} else if ([key isEqualToString:BF_KEY_SKIP_TEMPO] || [key isEqualToString:BF_KEY_TEMPO_GAP]) {
 		// the cell sets its own look after this returns: reload on the next turn of the run loop
 		dispatch_async(dispatch_get_main_queue(), ^{ [self refreshTempoRows]; });
