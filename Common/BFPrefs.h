@@ -14,8 +14,8 @@
 #define BF_KEY_SKIP_TEMPO @"skipTempo"
 #define BF_DEFAULT_SKIP_TEMPO NO
 #define BF_KEY_TEMPO_GAP @"tempoGap"
-#define BF_DEFAULT_TEMPO_GAP 20.0
-#define BF_MAX_TEMPO_GAP 25.0   // the largest choice: a value saved by an older version (30, 40) counts as this
+#define BF_DEFAULT_TEMPO_GAP 15.0
+#define BF_MAX_TEMPO_GAP 18.0   // the largest choice: a value saved by an older version (20, 25, 30, 40) counts as this
 
 // a short overlap (BF_SHORT_SEAM_S from B's entry to A's stop) for a pair whose tempos are more than BF_SHORT_FROM_GAP
 // apart: their beats are not stretched together, so they drift apart over a long overlap
@@ -76,7 +76,7 @@ BOOL BFDebugEnabled(void);
 BOOL BFToastEnabled(void);
 BOOL BFAvoidVocals(void);
 BOOL BFShortUnmatched(void);
-double BFTempoSkipLimit(void);   // 0 when the switch is off, else the largest gap allowed (0.20 for 20 %)
+double BFTempoSkipLimit(void);   // 0 when the switch is off, else the largest gap allowed (0.15 for 15 %)
 void BFPrefsReload(void);
 
 // jbroot's /var/mobile/Library/Caches/BeatFade/library.plist

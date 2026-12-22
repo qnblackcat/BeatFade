@@ -87,7 +87,7 @@ static NSString *TroubleshootingFooter(BOOL debug) {
 
 - (id)readPreferenceValue:(PSSpecifier *)specifier {
 	if (!IsOurs(specifier)) return [super readPreferenceValue:specifier];
-	// a gap saved by an older version (30, 40) is not one of the choices any more: show the largest
+	// a gap saved by an older version (20 to 40) is not one of the choices any more: show the largest
 	if ([specifier.properties[@"key"] isEqualToString:BF_KEY_TEMPO_GAP]) return [NSString stringWithFormat:@"%.0f", TempoGap(BFPrefsLoad())];
 	return BFPrefsLoad()[specifier.properties[@"key"]] ?: specifier.properties[@"default"];
 }

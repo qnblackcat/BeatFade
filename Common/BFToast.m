@@ -21,6 +21,7 @@
 @end
 
 static void Hide(void);   // fades the toast out
+static void Tapped(void);
 
 @interface BFToastView : UIView
 - (void)setTitle:(NSString *)title subtitle:(NSString *)subtitle;
@@ -128,7 +129,7 @@ static NSArray<NSLayoutConstraint *> *Pin(UIView *view, UIView *container, UIEdg
 	self.layer.shadowPath = [UIBezierPath bezierPathWithRoundedRect:self.bounds cornerRadius:radius].CGPath;
 }
 
-+ (void)tapped { Hide(); }
++ (void)tapped { Tapped(); }
 
 - (void)setTitle:(NSString *)title subtitle:(NSString *)subtitle {
 	_title.text = title;
@@ -183,6 +184,7 @@ static BOOL EnsureWindow(void) {
 }
 
 static NSString *gShownPair;   // the pair of the toast on screen, nil once it is hidden
+static CFAbsoluteTime gShownAt;
 
 static void Hide(void) {
 	NSUInteger generation = ++gGeneration;
@@ -255,6 +257,7 @@ static void Present(NSString *pair, NSString *title, NSString *subtitle, BOOL ag
 		if (!EnsureWindow()) { BFLog(@"toast: Music not on screen, not shown: %@ (%@)", title, subtitle); return; }
 		shown[key] = @(now);
 		gShownPair = pair;
+		gShownAt = now;
 		gGeneration++;
 		[gView setTitle:title subtitle:subtitle];
 		gWindow.hidden = NO;
@@ -274,6 +277,13 @@ static void Present(NSString *pair, NSString *title, NSString *subtitle, BOOL ag
 
 // A progress toast (a library scan): one toast that is updated in place, not shown anew each time.
 static NSString *const kProgressPair = @"progress";
+#define PAIR_TOAST_MIN_S 4.0     // a progress toast leaves the toast of a pair up at least this long
+static BOOL gProgressTapped;     // tapped away: not shown again until this job is over
+
+static void Tapped(void) {
+	if ([gShownPair isEqual:kProgressPair]) gProgressTapped = YES;
+	Hide();
+}
 
 void BFToastProgress(NSString *title, NSString *subtitle) {
 	dispatch_async(dispatch_get_main_queue(), ^{
@@ -283,13 +293,17 @@ void BFToastProgress(NSString *title, NSString *subtitle) {
 			[UIView animateWithDuration:0.2 animations:^{ [gWindow layoutIfNeeded]; }];
 			return;
 		}
-		Show(kProgressPair, title, subtitle, NO);
+		// not worth waiting for a mix to end, nor hiding a pair's toast that just came up: the next update shows it
+		if (gProgressTapped || !BFToastEnabled() || (gBusy && gBusy())) return;
+		if (gShownPair && CFAbsoluteTimeGetCurrent() - gShownAt < PAIR_TOAST_MIN_S) return;
+		Present(kProgressPair, title, subtitle, NO);
 	});
 }
 
 void BFToastProgressDone(NSString *title, NSString *subtitle) {
 	BFToastProgress(title, subtitle);
 	dispatch_async(dispatch_get_main_queue(), ^{
+		gProgressTapped = NO;
 		NSUInteger generation = gGeneration;
 		dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
 			if (generation == gGeneration && [gShownPair isEqual:kProgressPair]) Hide();

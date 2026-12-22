@@ -52,7 +52,7 @@
 			<key>cell</key>
 			<string>PSSegmentCell</string>
 			<key>default</key>
-			<string>20</string>
+			<string>15</string>
 			<key>defaults</key>
 			<string>com.qn.beatfade</string>
 			<key>id</key>
@@ -62,16 +62,16 @@
 			<key>validTitles</key>
 			<array>
 				<string>10 %</string>
+				<string>12 %</string>
 				<string>15 %</string>
-				<string>20 %</string>
-				<string>25 %</string>
+				<string>18 %</string>
 			</array>
 			<key>validValues</key>
 			<array>
 				<string>10</string>
+				<string>12</string>
 				<string>15</string>
-				<string>20</string>
-				<string>25</string>
+				<string>18</string>
 			</array>
 		</dict>
 		<dict>

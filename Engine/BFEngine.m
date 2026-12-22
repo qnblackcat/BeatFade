@@ -13,7 +13,8 @@
 #include "core/bf_beats.h"
 
 #define CACHE_MAGIC 0x32584D41u   // "BF2": + head_end, tail_start
-#define LIBRARY_DIR @"/var/mobile/Media/iTunes_Control/Music"   // where synced (local) songs live
+// where local songs live: synced from a computer, downloaded from the cloud library (Media/Music/Cache is left out: temporary files)
+#define LIBRARY_DIRS @[@"/var/mobile/Media/iTunes_Control/Music", @"/var/mobile/Media/Music/Downloads"]
 #define START_FADE_S 0.010        // the seam fades in while Music's outgoing item fades out (same signal: they add up to 1)
 
 @interface BFSeamFile ()
@@ -197,6 +198,7 @@ static void Bench(NSURL *modelURL) {
 	BOOL _heldBack;                                            // work waited for a seam to end (-seamEnded)
 	NSString *_busy;                                           // being analysed now
 	BOOL _foreground, _scanned;
+	BOOL _analysisToast;                                       // the progress toast of the library scan is in use
 	NSUInteger _scanTotal, _scanDone;
 	CFAbsoluteTime _scanStart;
 	NSMutableSet<NSString *> *_scanTodo;                       // the scan's files not analysed yet (wherever they get analysed)
@@ -238,6 +240,7 @@ static void Bench(NSURL *modelURL) {
 - (void)becameActive {
 	_foreground = YES;
 	if (!_scanned) { _scanned = YES; [self scanLibrary]; }   // once per launch; new songs are picked up next launch
+	[self showAnalysisProgress];
 	[self pump];
 }
 
@@ -300,6 +303,25 @@ static void Bench(NSURL *modelURL) {
 // Main thread.
 - (void)reportLibrary {
 	if (self.onLibraryProgress) self.onLibraryProgress(_libraryTotal, _libraryCached + _libraryAnalysed, _libraryFailed, _scanTodo.count);
+	[self showAnalysisProgress];
+}
+
+// Main thread: a toast while the scan's files are analysed, which only goes on while Music is on screen.
+- (void)showAnalysisProgress {
+	if (!BFEnabled()) return;
+	NSUInteger left = _scanTodo.count;
+	if (left && !_noModel) {
+		if (!_foreground) return;
+		_analysisToast = YES;
+		BFToastProgress(@"BeatFade · Analysing local files", [NSString stringWithFormat:@"%lu of %lu · Keep Music open",
+			(unsigned long)(_libraryTotal - left), (unsigned long)_libraryTotal]);
+	} else if (_analysisToast) {
+		_analysisToast = NO;
+		if (_noModel) BFToastProgressDone(@"BeatFade · Analysis stopped", @"BeatFade Model not found");
+		else BFToastProgressDone(@"BeatFade · Local files analysed", _libraryFailed
+			? [NSString stringWithFormat:@"%lu song(s), %lu failed", (unsigned long)_libraryTotal, (unsigned long)_libraryFailed]
+			: [NSString stringWithFormat:@"%lu song(s)", (unsigned long)_libraryTotal]);
+	}
 }
 
 #pragma mark Analysis
@@ -327,13 +349,20 @@ static void Bench(NSURL *modelURL) {
 		NSMutableArray<NSString *> *todo = [NSMutableArray array];
 		NSUInteger cached = 0;
 		NSSet *types = [NSSet setWithArray:@[@"mp3", @"m4a", @"aac", @"wav", @"aif", @"aiff", @"caf"]];   // not m4p (protected)
-		NSDirectoryEnumerator *e = [[NSFileManager defaultManager] enumeratorAtURL:[NSURL fileURLWithPath:LIBRARY_DIR]
-			includingPropertiesForKeys:nil options:NSDirectoryEnumerationSkipsHiddenFiles errorHandler:nil];
-		for (NSURL *u in e) {
-			if (![types containsObject:u.pathExtension.lowercaseString]) continue;
-			NSURL *file = u.URLByResolvingSymlinksInPath;
-			if (CacheValid(CachePath(file, version))) cached++;
-			else [todo addObject:file.path];
+		for (NSString *dir in LIBRARY_DIRS) {
+			NSUInteger found = 0;
+			NSDirectoryEnumerator *e = [[NSFileManager defaultManager] enumeratorAtURL:[NSURL fileURLWithPath:dir]
+				includingPropertiesForKeys:nil options:NSDirectoryEnumerationSkipsHiddenFiles errorHandler:nil];
+			for (NSURL *u in e) {
+				NSString *ext = u.pathExtension.lowercaseString;
+				if ([ext isEqualToString:@"movpkg"]) { [e skipDescendants]; continue; }   // an HLS download is a folder
+				if (![types containsObject:ext]) continue;
+				found++;
+				NSURL *file = u.URLByResolvingSymlinksInPath;
+				if (CacheValid(CachePath(file, version))) cached++;
+				else [todo addObject:file.path];
+			}
+			BFLog(@"scan: %lu local songs in %@", (unsigned long)found, dir);
 		}
 		dispatch_async(dispatch_get_main_queue(), ^{
 			BFLog(@"scan: %lu songs in the library, %lu already analysed, %lu to go", (unsigned long)(todo.count + cached), (unsigned long)cached, (unsigned long)todo.count);

@@ -23,6 +23,7 @@ void BFToastPair(NSString *pair, BOOL outgoingLocal, BOOL incomingLocal, double 
 void BFToastPairAgain(NSString *pair, BOOL outgoingLocal, BOOL incomingLocal, double mixStart);
 // A toast for a job with a percentage ("Scanning library" over "42% · 120 of 285"): the first call shows it, the next ones
 // change its text in place. BFToastProgressDone changes it a last time and hides it after 3 s. Any thread.
+// Tapped away, it stays away until the job is done; while a mix plays it is not shown.
 void BFToastProgress(NSString *title, NSString *subtitle);
 void BFToastProgressDone(NSString *title, NSString *subtitle);
 // Hides the toast on screen (and drops one waiting) when it is about `pair`: that pair no longer happens
