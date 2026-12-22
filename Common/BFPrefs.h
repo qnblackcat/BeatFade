@@ -24,10 +24,6 @@
 #define BF_SHORT_SEAM_S 8.0
 #define BF_SHORT_FROM_GAP 0.05
 
-// move the mix earlier in the outgoing song when both songs would sing over each other (bf_plan_vocals)
-#define BF_KEY_VOCALS @"avoidVocals"
-#define BF_DEFAULT_VOCALS YES
-
 #define BF_KEY_DEBUG @"debug"
 #define BF_DEFAULT_DEBUG NO
 
@@ -74,7 +70,6 @@ BOOL BFPrefBool(NSDictionary *prefs, NSString *key, BOOL fallback);
 BOOL BFEnabled(void);
 BOOL BFDebugEnabled(void);
 BOOL BFToastEnabled(void);
-BOOL BFAvoidVocals(void);
 BOOL BFShortUnmatched(void);
 double BFTempoSkipLimit(void);   // 0 when the switch is off, else the largest gap allowed (0.15 for 15 %)
 void BFPrefsReload(void);

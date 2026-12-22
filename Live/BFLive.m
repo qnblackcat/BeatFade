@@ -442,7 +442,7 @@ static BOOL SideSong(NSString *songID, NSString *path, bf_song *song, NSString *
 	char note[512] = "";
 	int rules = rc == 0 ? bf_plan_apple_rules(&sa, &sb, &plan, note, sizeof(note)) : 0;
 	char vocalNote[256] = "";
-	int vocalBars = rc == 0 && rules == 0 && BFAvoidVocals() ? bf_plan_vocals(&sa, &sb, &plan, vocalNote, sizeof(vocalNote)) : -1;
+	int vocalBars = rc == 0 && rules == 0 ? bf_plan_vocals(&sa, &sb, &plan, vocalNote, sizeof(vocalNote)) : -1;
 	double firstBeatB = sb.beats[0];
 	bf_song_free(&sa); bf_song_free(&sb);
 	BOOL outLocal = pair.pathA != nil, inLocal = pair.pathB != nil;
@@ -460,7 +460,7 @@ static BOOL SideSong(NSString *songID, NSString *path, bf_song *song, NSString *
 	}
 	if (note[0]) BFLog(@"live: %@: Apple's rules: %s", pair.name, note);
 	if (vocalNote[0]) BFLog(@"live: %@: %s", pair.name, vocalNote);
-	else if (vocalBars < 0 && BFAvoidVocals()) BFLog(@"live: %@: vocals unknown (a record from before Update, or a local file): not checked", pair.name);
+	else if (vocalBars < 0) BFLog(@"live: %@: vocals unknown (a record from before Update, or a local file): not checked", pair.name);
 	double limit = BFTempoSkipLimit(), gap = BFTempoGap(plan.tempo_a, plan.tempo_b);
 	if (!BFTempoGapTooBig(gap, limit) && BFShortUnmatched() && BFTempoGapTooBig(gap, BF_SHORT_FROM_GAP)) {
 		// the two tempos are not stretched together: the beats drift apart over a long overlap
