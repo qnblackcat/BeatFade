@@ -4,7 +4,7 @@ Beat-aligned crossfades for the Music app on iOS 16 and 17. Instead of a plain c
 
 Requires BeatFade Model (`com.qn.beatfade.model`)
 
-Not supported: mixing two local files into each other (Local → Local). Music's own crossfade plays instead.
+Not supported (yet?): mixing two local files into each other (Local → Local). Music's own crossfade plays instead.
 
 ## How it works
 
@@ -87,3 +87,5 @@ With Debug on, the tweak writes a log under the jailbreak root:
 ## License
 
 **BeatFade** is licensed under the MIT License. See [LICENSE](LICENSE).
+
+© 2026 Qn (Đạt Nguyễn)
