@@ -59,7 +59,7 @@ static double PrefDouble(NSDictionary *prefs, NSString *key, double fallback) {
 	return [value isKindOfClass:[NSNumber class]] || [value isKindOfClass:[NSString class]] ? [value doubleValue] : fallback;
 }
 
-static volatile BOOL gEnabled = BF_DEFAULT_ENABLED, gDebug = BF_DEFAULT_DEBUG, gToast = BF_DEFAULT_TOAST, gShort = BF_DEFAULT_SHORT_UNMATCHED;
+static volatile BOOL gEnabled = BF_DEFAULT_ENABLED, gDebug = BF_DEFAULT_DEBUG, gToast = BF_DEFAULT_TOAST, gShort = BF_DEFAULT_SHORT_UNMATCHED, gMixSame = BF_DEFAULT_MIX_SAME;
 static volatile double gTempoLimit;
 
 void BFPrefsReload(void) {
@@ -68,6 +68,7 @@ void BFPrefsReload(void) {
 	gDebug = BFPrefBool(prefs, BF_KEY_DEBUG, BF_DEFAULT_DEBUG);
 	gToast = BFPrefBool(prefs, BF_KEY_TOAST, BF_DEFAULT_TOAST);
 	gShort = BFPrefBool(prefs, BF_KEY_SHORT_UNMATCHED, BF_DEFAULT_SHORT_UNMATCHED);
+	gMixSame = BFPrefBool(prefs, BF_KEY_MIX_SAME, BF_DEFAULT_MIX_SAME);
 	gTempoLimit = BFPrefBool(prefs, BF_KEY_SKIP_TEMPO, BF_DEFAULT_SKIP_TEMPO)
 		? fmin(fmax(PrefDouble(prefs, BF_KEY_TEMPO_GAP, BF_DEFAULT_TEMPO_GAP), 1.0), BF_MAX_TEMPO_GAP) / 100.0 : 0;
 }
@@ -85,6 +86,7 @@ BOOL BFEnabled(void) { Start(); return gEnabled; }
 BOOL BFDebugEnabled(void) { Start(); return gDebug; }
 BOOL BFToastEnabled(void) { Start(); return gToast; }
 BOOL BFShortUnmatched(void) { Start(); return gShort; }
+BOOL BFMixSameSong(void) { Start(); return gMixSame; }
 double BFTempoSkipLimit(void) { Start(); return gTempoLimit; }
 
 NSString *BFLibraryStatusPath(void) {

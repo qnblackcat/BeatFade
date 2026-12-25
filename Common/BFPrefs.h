@@ -24,6 +24,10 @@
 #define BF_SHORT_SEAM_S 8.0
 #define BF_SHORT_FROM_GAP 0.05
 
+// mix a song into itself (Repeat One). Off: Music does what it does without BeatFade
+#define BF_KEY_MIX_SAME @"mixSameSong"
+#define BF_DEFAULT_MIX_SAME NO
+
 #define BF_KEY_DEBUG @"debug"
 #define BF_DEFAULT_DEBUG NO
 
@@ -71,6 +75,7 @@ BOOL BFEnabled(void);
 BOOL BFDebugEnabled(void);
 BOOL BFToastEnabled(void);
 BOOL BFShortUnmatched(void);
+BOOL BFMixSameSong(void);
 double BFTempoSkipLimit(void);   // 0 when the switch is off, else the largest gap allowed (0.15 for 15 %)
 void BFPrefsReload(void);
 

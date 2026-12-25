@@ -367,10 +367,12 @@ static BOOL Queued(AVPlayerItem *item) {
 	NSString *idA = SongID(outgoing), *idB = SongID(incoming);
 	NSString *pathA = [[BFEngine shared] localPathOf:a], *pathB = [[BFEngine shared] localPathOf:b];
 	BOOL bothLocal = pathA && pathB;   // not supported: Music's own crossfade
+	// Repeat One: Music queues the same song again as a new item
+	BOOL sameSong = ((idA && [idA isEqual:idB]) || (pathA && [pathA isEqual:pathB])) && !BFMixSameSong();
 	BFLivePair *pair = [BFLivePair new];
 	pair.replan = again != nil;
 	pair.a = a; pair.b = b; pair.mpavA = outgoing; pair.idA = idA; pair.idB = idB; pair.pathA = pathA; pair.pathB = pathB;
-	pair.state = (idA || pathA) && (idB || pathB) && !bothLocal ? LiveWaiting : LiveDone;
+	pair.state = (idA || pathA) && (idB || pathB) && !bothLocal && !sameSong ? LiveWaiting : LiveDone;
 	@synchronized (Pairs()) {
 		// the queue changed under a pair that has not played yet: that one is off
 		for (BFLivePair *p in Pairs()) if (p.a == a && p.state != LiveDone) [self drop:p why:@"Music queued another song after it"];
@@ -379,7 +381,8 @@ static BOOL Queued(AVPlayerItem *item) {
 	}
 	NSString *sides = [NSString stringWithFormat:@"%@ -> %@", idA ?: pathA.lastPathComponent ?: @"none", idB ?: pathB.lastPathComponent ?: @"none"];
 	if (pair.state == LiveDone) {
-		if (bothLocal) { BFLog(@"live: %@: two local files, not supported: Music's own crossfade", sides); BFToastFallback(sides, YES, YES, @"Not supported"); }
+		if (sameSong) { BFLog(@"live: %@: the same song again, off in Settings: left to Music", sides); BFToastFallback(sides, pathA != nil, pathB != nil, @"Same song"); }
+		else if (bothLocal) { BFLog(@"live: %@: two local files, not supported: Music's own crossfade", sides); BFToastFallback(sides, YES, YES, @"Not supported"); }
 		else { BFLog(@"live: %@: neither a catalog song nor a local file: Music's own crossfade", sides); BFToastShow(sides, @"Crossfade", @"Not supported"); }
 		return;
 	}
